@@ -20,6 +20,17 @@ document.addEventListener('keydown',event=>{
 
 const filters=[...document.querySelectorAll('[data-filter]')];
 const projects=[...document.querySelectorAll('.project-card[data-category]')];
+projects.forEach(card=>{
+  const panel=document.createElement('div');panel.className='project-hover-details';
+  const kicker=document.createElement('span');kicker.className='detail-kicker';kicker.textContent=`PROJECT DETAILS / ${card.querySelector('.card-top span')?.textContent||''}`;
+  const heading=document.createElement('h4');heading.textContent=card.querySelector('h3')?.textContent||'Project';
+  const description=document.createElement('p');description.textContent=card.dataset.detail||card.querySelector('p')?.textContent||'';
+  const tags=document.createElement('div');tags.className='detail-tags';(card.dataset.stack||'').split('·').map(tag=>tag.trim()).filter(Boolean).forEach(label=>{const chip=document.createElement('span');chip.textContent=label;tags.append(chip)});
+  panel.append(kicker,heading,description,tags);
+  const source=card.querySelector('.card-bottom a');
+  if(source){const open=source.cloneNode(false);open.removeAttribute('aria-label');open.className='detail-open';open.textContent=source.textContent.includes('PUBLICATION')?'VIEW PUBLICATION':'OPEN PROJECT';panel.append(open)}
+  card.append(panel);
+});
 filters.forEach(filter=>filter.addEventListener('click',()=>{
   const category=filter.dataset.filter;
   filters.forEach(button=>{
@@ -96,7 +107,7 @@ const updateScroll=()=>{document.documentElement.style.setProperty('--scroll-pro
 window.addEventListener('scroll',()=>{if(!scrollTick){requestAnimationFrame(updateScroll);scrollTick=true}},{passive:true});updateScroll();
 if(finePointer&&motionOK){
   document.querySelectorAll('.project-card,.expertise-card,.credential-card').forEach(card=>{
-    card.addEventListener('pointermove',event=>{const box=card.getBoundingClientRect();const x=(event.clientX-box.left)/box.width,y=(event.clientY-box.top)/box.height;card.style.setProperty('--spot-x',`${x*100}%`);card.style.setProperty('--spot-y',`${y*100}%`);if(event.pointerType==='mouse'){card.style.transform=`perspective(750px) rotateX(${(0.5-y)*3}deg) rotateY(${(x-0.5)*4}deg) translateY(-3px)`}});
+    card.addEventListener('pointermove',event=>{const box=card.getBoundingClientRect();const x=(event.clientX-box.left)/box.width,y=(event.clientY-box.top)/box.height;card.style.setProperty('--spot-x',`${x*100}%`);card.style.setProperty('--spot-y',`${y*100}%`);if(event.pointerType==='mouse'){card.style.transform=`perspective(750px) rotateX(${(0.5-y)*6}deg) rotateY(${(x-0.5)*8}deg) translateY(-5px)`}});
     card.addEventListener('pointerleave',()=>{card.style.transform=''});
   });
   const portrait=document.querySelector('.portrait-card');
@@ -128,4 +139,12 @@ if(particleCanvas&&motionOK&&'2d' in document.createElement('canvas').getContext
 }
 const updateHeroParallax=()=>{const hero=document.querySelector('.hero');if(!hero||!motionOK)return;const rect=hero.getBoundingClientRect(),progress=Math.max(0,Math.min(1,-rect.top/Math.max(1,rect.height)));hero.style.setProperty('--hero-scroll',progress.toFixed(3))};
 window.addEventListener('scroll',updateHeroParallax,{passive:true});updateHeroParallax();
+
+// Scrub small parallax shifts against scroll position for visible, continuous movement.
+const scrollMotionTargets=[...document.querySelectorAll('.hero-side,.featured-visual,.profile-facts,.publication-card,.contact-panel')];
+let scrollMotionFrame=0;
+const updateScrollMotion=()=>{const viewHeight=window.innerHeight||1;scrollMotionTargets.forEach(element=>{const rect=element.getBoundingClientRect();if(rect.bottom<-viewHeight*.15||rect.top>viewHeight*1.15)return;const center=rect.top+rect.height*.5;const progress=(viewHeight*.5-center)/viewHeight;const drift=Math.max(-22,Math.min(22,progress*34));element.style.setProperty('--scroll-drift',`${drift.toFixed(1)}px`)});scrollMotionFrame=0};
+window.addEventListener('scroll',()=>{if(!scrollMotionFrame)scrollMotionFrame=requestAnimationFrame(updateScrollMotion)},{passive:true});
+window.addEventListener('resize',()=>{if(!scrollMotionFrame)scrollMotionFrame=requestAnimationFrame(updateScrollMotion)},{passive:true});
+updateScrollMotion();
 
