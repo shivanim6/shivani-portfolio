@@ -106,3 +106,26 @@ if(finePointer&&motionOK){
   document.querySelectorAll('.button-primary').forEach(button=>button.addEventListener('pointerleave',()=>{button.style.transform=''}));
 }
 
+// The opening now plays as a short title sequence, then gives way to the page.
+const introLoader=document.getElementById('intro-loader');
+if(motionOK&&introLoader&&!sessionStorage.getItem('shivaniIntroSeen')){
+  sessionStorage.setItem('shivaniIntroSeen','1');introLoader.hidden=false;document.body.classList.add('is-intro-playing');
+  window.setTimeout(()=>{introLoader.classList.add('is-out');document.body.classList.remove('is-intro-playing')},1500);
+  window.setTimeout(()=>introLoader.remove(),2300);
+}
+
+// A light particle field follows the pointer and links nearby points in the hero.
+const particleCanvas=document.getElementById('hero-particles');
+if(particleCanvas&&motionOK&&'2d' in document.createElement('canvas').getContext('2d')){
+  const ctx=particleCanvas.getContext('2d');let particles=[],fieldWidth=0,fieldHeight=0,mouse={x:-500,y:-500};
+  const resizeField=()=>{const rect=particleCanvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.5);fieldWidth=rect.width;fieldHeight=rect.height;particleCanvas.width=Math.round(rect.width*dpr);particleCanvas.height=Math.round(rect.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);const count=Math.min(60,Math.max(22,Math.round(rect.width/18)));particles=Array.from({length:count},()=>({x:Math.random()*fieldWidth,y:Math.random()*fieldHeight,vx:(Math.random()-.5)*.28,vy:(Math.random()-.5)*.28,r:Math.random()*1.6+.5,phase:Math.random()*Math.PI*2}))};
+  resizeField();window.addEventListener('resize',resizeField,{passive:true});
+  particleCanvas.addEventListener('pointermove',event=>{const rect=particleCanvas.getBoundingClientRect();mouse={x:event.clientX-rect.left,y:event.clientY-rect.top}},{passive:true});
+  particleCanvas.addEventListener('pointerleave',()=>{mouse={x:-500,y:-500}});
+  let fieldFrame=0;
+  const drawField=now=>{if(document.hidden){fieldFrame=requestAnimationFrame(drawField);return}ctx.clearRect(0,0,fieldWidth,fieldHeight);for(let i=0;i<particles.length;i++){const p=particles[i];p.phase+=.012;p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>fieldWidth)p.vx*=-1;if(p.y<0||p.y>fieldHeight)p.vy*=-1;const dx=p.x-mouse.x,dy=p.y-mouse.y,dist=Math.hypot(dx,dy);if(dist<130){const push=(130-dist)*.00045;p.vx+=dx*push;p.vy+=dy*push}p.vx*=.995;p.vy*=.995;ctx.beginPath();ctx.arc(p.x,p.y,p.r+Math.sin(p.phase)*.35,0,Math.PI*2);ctx.fillStyle=`rgba(255,82,99,${.22+Math.sin(p.phase)*.13})`;ctx.fill();for(let j=i+1;j<particles.length;j++){const q=particles[j],distance=Math.hypot(p.x-q.x,p.y-q.y);if(distance<100){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle=`rgba(218,61,78,${(1-distance/100)*.11})`;ctx.lineWidth=.7;ctx.stroke()}}if(dist<150){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(mouse.x,mouse.y);ctx.strokeStyle=`rgba(255,94,109,${(1-dist/150)*.32})`;ctx.lineWidth=.8;ctx.stroke()}}fieldFrame=requestAnimationFrame(drawField)};
+  fieldFrame=requestAnimationFrame(drawField);window.addEventListener('pagehide',()=>cancelAnimationFrame(fieldFrame),{once:true});
+}
+const updateHeroParallax=()=>{const hero=document.querySelector('.hero');if(!hero||!motionOK)return;const rect=hero.getBoundingClientRect(),progress=Math.max(0,Math.min(1,-rect.top/Math.max(1,rect.height)));hero.style.setProperty('--hero-scroll',progress.toFixed(3))};
+window.addEventListener('scroll',updateHeroParallax,{passive:true});updateHeroParallax();
+
