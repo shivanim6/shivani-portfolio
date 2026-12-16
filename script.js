@@ -177,9 +177,9 @@ const updateHeroParallax=()=>{const hero=document.querySelector('.hero');if(!her
 window.addEventListener('scroll',updateHeroParallax,{passive:true});updateHeroParallax();
 
 // Scrub small parallax shifts against scroll position for visible, continuous movement.
-const scrollMotionTargets=[...document.querySelectorAll('.hero-side,.featured-visual,.profile-facts,.publication-card,.contact-panel')];
+const scrollMotionTargets=[...document.querySelectorAll('.section-head,.hero-side,.featured-visual,.featured-project,.profile-facts,.project-card,.expertise-card,.journey-item,.credential-card,.publication-card,.contact-panel')];
 let scrollMotionFrame=0;
-const updateScrollMotion=()=>{const viewHeight=window.innerHeight||1;scrollMotionTargets.forEach(element=>{const rect=element.getBoundingClientRect();if(rect.bottom<-viewHeight*.15||rect.top>viewHeight*1.15)return;const center=rect.top+rect.height*.5;const progress=(viewHeight*.5-center)/viewHeight;const drift=Math.max(-22,Math.min(22,progress*34));element.style.setProperty('--scroll-drift',`${drift.toFixed(1)}px`)});scrollMotionFrame=0};
+const updateScrollMotion=()=>{const viewHeight=window.innerHeight||1,coarse=window.matchMedia('(pointer:coarse)').matches,range=viewHeight*.72,travel=coarse?30:68;scrollMotionTargets.forEach((element,index)=>{const rect=element.getBoundingClientRect();if(rect.bottom<-viewHeight*.18||rect.top>viewHeight*1.18)return;const center=rect.top+rect.height*.5,progress=Math.max(-1,Math.min(1,(viewHeight*.52-center)/range));element.style.setProperty('--scroll-drift',`${(progress*travel).toFixed(1)}px`);if(element.matches('.section-head'))element.style.setProperty('--scroll-x',`${(progress*(index%2?1:-1)*(coarse?12:28)).toFixed(1)}px`);if(element.matches('.project-card,.expertise-card,.credential-card,.journey-item')){element.style.setProperty('--scroll-tilt',`${(progress*(index%2?1:-1)*(coarse ? 0.45 : 1.4)).toFixed(2)}deg`);element.style.setProperty('--scroll-scale',(1-Math.abs(progress)*(coarse ? .012 : .028)).toFixed(3))}});scrollMotionFrame=0};
 window.addEventListener('scroll',()=>{if(!scrollMotionFrame)scrollMotionFrame=requestAnimationFrame(updateScrollMotion)},{passive:true});
 window.addEventListener('resize',()=>{if(!scrollMotionFrame)scrollMotionFrame=requestAnimationFrame(updateScrollMotion)},{passive:true});
 updateScrollMotion();
