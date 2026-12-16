@@ -31,6 +31,42 @@ projects.forEach(card=>{
   if(source){const open=source.cloneNode(false);open.removeAttribute('aria-label');open.className='detail-open';open.textContent=source.textContent.includes('PUBLICATION')?'VIEW PUBLICATION':'OPEN PROJECT';panel.append(open)}
   card.append(panel);
 });
+const detailTags=(panel,labels)=>{
+  const tags=document.createElement('div');tags.className='detail-tags';
+  labels.forEach(label=>{const chip=document.createElement('span');chip.textContent=label;tags.append(chip)});
+  panel.append(tags);
+};
+document.querySelectorAll('.expertise-card').forEach(card=>{
+  const panel=document.createElement('div');panel.className='project-hover-details';
+  const kicker=document.createElement('span');kicker.className='detail-kicker';kicker.textContent=card.querySelector('span')?.textContent||'TOOLS & PRACTICE';
+  const heading=document.createElement('h4');heading.textContent=card.querySelector('h3')?.textContent||'Expertise';
+  const description=document.createElement('p');description.textContent=card.dataset.detail||'';
+  const listed=(card.querySelector('p')?.textContent||'').split('·').map(item=>item.trim()).filter(Boolean);
+  panel.append(kicker,heading,description);detailTags(panel,listed.slice(0,6));card.append(panel);
+});
+document.querySelectorAll('.credential-card').forEach(card=>{
+  const panel=document.createElement('div');panel.className='project-hover-details';
+  const original=card.querySelector('button[data-cert]');
+  const kicker=document.createElement('span');kicker.className='detail-kicker';kicker.textContent=card.querySelector('span')?.textContent||'CERTIFICATE';
+  const heading=document.createElement('h4');heading.textContent=card.querySelector('h3')?.textContent||'Certificate';
+  const description=document.createElement('p');description.textContent=card.querySelector('p')?.textContent||'';
+  panel.append(kicker,heading,description);detailTags(panel,['CERTIFICATE']);
+  if(original){const open=document.createElement('button');open.type='button';open.className='detail-open';open.textContent='VIEW CERTIFICATE';open.addEventListener('click',()=>original.click());panel.append(open)}
+  card.append(panel);
+});
+const publication=document.querySelector('.publication-card');
+if(publication){
+  const panel=document.createElement('div');panel.className='project-hover-details publication-hover-details';
+  const kicker=document.createElement('span');kicker.className='detail-kicker';kicker.textContent='RESEARCH / 2024';
+  const heading=document.createElement('h4');heading.textContent=publication.querySelector('h3')?.textContent||'Research';
+  const description=document.createElement('p');description.textContent=publication.dataset.detail||'';
+  panel.append(kicker,heading,description);detailTags(panel,['CONFERENCE PRESENTATION','JOURNAL PUBLICATION','EV TECHNOLOGY']);
+  publication.querySelectorAll('.publication-actions button[data-cert]').forEach(original=>{
+    const open=document.createElement('button');open.type='button';open.className='detail-open';open.textContent=original.textContent.replace(' ↗','').toUpperCase();
+    open.addEventListener('click',()=>original.click());panel.append(open);
+  });
+  publication.append(panel);
+}
 filters.forEach(filter=>filter.addEventListener('click',()=>{
   const category=filter.dataset.filter;
   filters.forEach(button=>{
@@ -121,8 +157,8 @@ if(finePointer&&motionOK){
 const introLoader=document.getElementById('intro-loader');
 if(motionOK&&introLoader&&!sessionStorage.getItem('shivaniIntroSeen')){
   sessionStorage.setItem('shivaniIntroSeen','1');introLoader.hidden=false;document.body.classList.add('is-intro-playing');
-  window.setTimeout(()=>{introLoader.classList.add('is-out');document.body.classList.remove('is-intro-playing')},1500);
-  window.setTimeout(()=>introLoader.remove(),2300);
+  window.setTimeout(()=>{introLoader.classList.add('is-out');document.body.classList.remove('is-intro-playing');document.body.classList.add('intro-name-in')},1500);
+  window.setTimeout(()=>{introLoader.remove();document.body.classList.remove('intro-name-in')},2350);
 }
 
 // A light particle field follows the pointer and links nearby points in the hero.
