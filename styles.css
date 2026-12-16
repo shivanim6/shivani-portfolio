@@ -417,4 +417,8 @@ body.intro-name-in .hero h1{animation:name-intro .85s .05s cubic-bezier(.16,1,.3
 @keyframes loader-mark-out{to{opacity:0;transform:translateY(-48px) scale(.82);filter:blur(14px);letter-spacing:-.17em}}
 @keyframes name-intro{from{opacity:0;transform:translateY(34px);filter:blur(9px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
 @media(prefers-reduced-motion:reduce){.intro-loader.is-out .loader-mark{animation:none}.intro-loader.is-out>p{transition:none}body.is-intro-playing .hero h1{opacity:1}body.intro-name-in .hero h1{animation:none}}
+/* Keep the composition moving with the reader instead of revealing once and freezing. */
+.section-head,.hero-side,.featured-visual,.featured-project,.profile-facts,.project-card,.expertise-card,.journey-item,.credential-card,.publication-card,.contact-panel{translate:var(--scroll-x,0px) var(--scroll-drift,0px);will-change:translate}
+.project-card,.expertise-card,.journey-item,.credential-card{rotate:var(--scroll-tilt,0deg);scale:var(--scroll-scale,1);will-change:translate,rotate,scale,transform}
+@media(prefers-reduced-motion:reduce){.section-head,.hero-side,.featured-visual,.featured-project,.profile-facts,.project-card,.expertise-card,.journey-item,.credential-card,.publication-card,.contact-panel{translate:none!important;will-change:auto}.project-card,.expertise-card,.journey-item,.credential-card{rotate:none!important;scale:none!important}}
 
