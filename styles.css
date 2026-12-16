@@ -248,3 +248,67 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--red-bright);outline
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+/* Motion system: editorial entrances, scroll progress, and responsive pointer effects. */
+:root{--scroll-progress:0;--pointer-x:50vw;--pointer-y:40vh}
+html:before{content:"";position:fixed;z-index:2;left:0;top:0;height:2px;width:calc(var(--scroll-progress)*100%);background:linear-gradient(90deg,#fa4a58,#ff8992);box-shadow:0 0 14px #fa4a5870;pointer-events:none}
+body{cursor:none}
+a,button{cursor:none}
+.cursor-core,.cursor-halo{position:fixed;z-index:100;left:0;top:0;border-radius:50%;pointer-events:none;opacity:0;transform:translate(-50%,-50%);transition:opacity .25s, width .25s,height .25s,background .25s,border-color .25s}
+.cursor-core{width:5px;height:5px;background:var(--red)}
+.cursor-halo{width:34px;height:34px;border:1px solid #fa4a58aa;mix-blend-mode:difference}
+.cursor-halo.is-hover{width:58px;height:58px;background:#fa4a5820;border-color:#ff8b93}
+.cursor-core.is-visible,.cursor-halo.is-visible{opacity:1}
+.site-header:after{content:"";position:absolute;inset:auto 0 -1px;height:1px;background:linear-gradient(90deg,transparent,#fa4a5870,transparent);opacity:calc(.2 + var(--scroll-progress)*.8);pointer-events:none}
+.hero{position:relative;isolation:isolate}
+.hero:before{content:"";position:absolute;width:440px;height:440px;left:20%;top:-150px;z-index:-1;border-radius:50%;background:radial-gradient(circle,#801a261c,transparent 67%);animation:ambient-drift 12s ease-in-out infinite alternate;pointer-events:none}
+@keyframes ambient-drift{to{transform:translate(40px,32px) scale(1.13)}}
+.hero .eyebrow,.hero .overline,.hero h1,.hero-summary,.hero-actions,.hero-socials,.portrait-card,.hero-note{animation:hero-enter .85s cubic-bezier(.2,.75,.25,1) both}
+.hero .overline{animation-delay:.07s}.hero h1{animation-delay:.14s}.hero-summary{animation-delay:.22s}.hero-actions{animation-delay:.3s}.hero-socials{animation-delay:.36s}.portrait-card{animation-delay:.2s}.hero-note{animation-delay:.32s}
+@keyframes hero-enter{from{opacity:0;transform:translateY(22px);filter:blur(4px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+.hero h1{transform-origin:left center;animation-name:hero-enter,heading-glow;animation-duration:.85s,5s;animation-delay:.14s,1.2s;animation-iteration-count:1,infinite;animation-direction:normal,alternate}
+@keyframes heading-glow{to{text-shadow:0 0 28px #fa4a581c}}
+.status-dot{animation:status-pulse 2s ease-out infinite}
+@keyframes status-pulse{0%,100%{box-shadow:0 0 0 0 #fa4a5870}50%{box-shadow:0 0 0 7px #fa4a5800}}
+.portrait-card{transform-style:preserve-3d;will-change:transform;transition:transform .22s ease-out,border-color .35s}
+.portrait-card:hover{border-color:#fa4a5890}
+.portrait-card img{will-change:transform}
+.section-block [data-reveal]{opacity:0;transform:translateY(24px);filter:blur(2px);transition:opacity .72s cubic-bezier(.2,.7,.2,1),transform .72s cubic-bezier(.2,.7,.2,1),filter .72s}
+.section-block [data-reveal].is-in{opacity:1;transform:translateY(0);filter:blur(0)}
+.project-card,.expertise-card,.credential-card{position:relative;overflow:hidden;transform-style:preserve-3d;will-change:transform}
+.project-card:before,.expertise-card:before,.credential-card:before{content:"";position:absolute;inset:0;background:radial-gradient(260px circle at var(--spot-x,50%) var(--spot-y,50%),#fa4a5814,transparent 72%);opacity:0;transition:opacity .3s;pointer-events:none}
+.project-card:hover:before,.expertise-card:hover:before,.credential-card:hover:before{opacity:1}
+.project-card h3,.project-card p,.project-card .card-bottom{position:relative;z-index:1}
+.project-card:hover .card-arrow{display:inline-block;animation:arrow-nudge .45s ease-in-out infinite alternate}
+@keyframes arrow-nudge{to{transform:translate(3px,-3px)}}
+.featured-visual{background-size:180% 180%;animation:visual-breathe 9s ease-in-out infinite alternate}
+@keyframes visual-breathe{to{background-position:100% 20%}}
+.terminal{animation:terminal-float 6s ease-in-out infinite;transition:box-shadow .4s,border-color .4s}
+.featured-project:hover .terminal{box-shadow:0 24px 72px #000,0 0 34px #fa4a5812;border-color:#67444c}
+@keyframes terminal-float{50%{transform:perspective(900px) rotateY(-3deg) translateY(-7px)}}
+.button,.filter-chip,.credential-card button,.publication-actions button,.text-link{position:relative;overflow:hidden}
+.button:after{content:"";position:absolute;inset:-60% auto -60% -50%;width:35%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,#ffffff38,transparent);transition:left .55s}
+.button:hover:after{left:130%}
+.button-primary:hover{box-shadow:0 8px 30px #fa4a5848}
+.site-nav a{position:relative}
+.site-nav a:after{content:"";position:absolute;left:0;right:100%;bottom:-7px;height:1px;background:var(--red);transition:right .28s cubic-bezier(.2,.7,.2,1)}
+.site-nav a:hover:after,.site-nav a[aria-current=location]:after{right:0}
+.filter-chip{transition:color .22s,background .22s,border-color .22s,transform .22s}
+.filter-chip:active{transform:scale(.94)}
+.project-card.is-filtering{animation:card-pop .35s ease both}
+@keyframes card-pop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.archive-toggle-row .eyebrow span{display:inline-block;transition:transform .35s}
+.archive-toggle[aria-expanded=true]~.project-archive{animation:archive-open .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes archive-open{from{opacity:0;transform:translateY(-10px);clip-path:inset(0 0 100%)}to{opacity:1;transform:translateY(0);clip-path:inset(0)}}
+.publication-card,.contact-panel{position:relative;overflow:hidden}
+.publication-card:after,.contact-panel:after{content:"";position:absolute;width:220px;height:220px;right:-90px;top:-130px;border:1px solid #fa4a5822;border-radius:50%;box-shadow:0 0 0 22px #fa4a5807,0 0 0 44px #fa4a5805;pointer-events:none;animation:ring-breathe 5s ease-in-out infinite alternate}
+@keyframes ring-breathe{to{transform:scale(1.18);opacity:.55}}
+.contact-panel h2 span{display:inline-block;animation:word-lift 3s ease-in-out infinite alternate}
+@keyframes word-lift{to{text-shadow:0 8px 30px #fa4a583f;transform:translateY(-2px)}}
+.footer-row a{transition:transform .25s,color .25s}.footer-row a:hover{transform:translateY(-2px)}
+.certificate-dialog[open]{animation:dialog-in .35s cubic-bezier(.2,.7,.2,1) both}
+@keyframes dialog-in{from{opacity:0;transform:translateY(20px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:800px),(pointer:coarse){body,a,button{cursor:auto}.cursor-core,.cursor-halo{display:none}}
+@media(max-width:560px){.hero:before{width:260px;height:260px;left:10%;top:-70px}.hero .portrait-card,.hero .hero-note{animation-delay:.15s}.featured-visual{animation:none}}
+@media(prefers-reduced-motion:reduce){html:before{display:none}body,a,button{cursor:auto}.cursor-core,.cursor-halo{display:none}.hero:before,.status-dot,.terminal,.featured-visual,.contact-panel h2 span,.publication-card:after,.contact-panel:after{animation:none!important}.hero .eyebrow,.hero .overline,.hero h1,.hero-summary,.hero-actions,.hero-socials,.portrait-card,.hero-note{animation:none!important}.section-block [data-reveal]{opacity:1;transform:none;filter:none;transition:none}}
+
